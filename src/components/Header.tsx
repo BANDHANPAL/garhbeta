@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Menu, X, MapPin } from "lucide-react";
 import { Button } from "./ui/button";
+import { Link } from "react-router-dom";
 
 const Header = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -17,12 +18,12 @@ const Header = () => {
     <header className="fixed top-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-md border-b border-border">
       <div className="section-container">
         <div className="flex items-center justify-between h-16 md:h-20">
-          <a href="#" className="flex items-center gap-2">
+          <Link to="/" className="flex items-center gap-2">
             <MapPin className="w-6 h-6 text-primary" />
             <span className="font-serif text-xl md:text-2xl font-bold text-foreground">
               Garhbeta
             </span>
-          </a>
+          </Link>
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center gap-8">
@@ -35,9 +36,16 @@ const Header = () => {
                 {link.label}
               </a>
             ))}
-            <Button variant="default" size="sm">
-              Book Now
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button variant="default" size="sm">
+                Book Now
+              </Button>
+              <Link to="/bookings">
+                <Button variant="outline" size="sm">
+                  Bookings
+                </Button>
+              </Link>
+            </div>
           </nav>
 
           {/* Mobile Menu Toggle */}
@@ -67,6 +75,11 @@ const Header = () => {
               <Button variant="default" size="sm" className="w-fit">
                 Book Now
               </Button>
+              <Link to="/bookings" onClick={() => setIsOpen(false)}>
+                <Button variant="outline" size="sm" className="w-fit">
+                  Bookings
+                </Button>
+              </Link>
             </div>
           </nav>
         )}

@@ -20,6 +20,8 @@ If you want to work locally using your own IDE, you can clone this repo and push
 
 The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
 
+**⚠️ Important**: This project requires **Node.js 18+**. See [SETUP.md](./SETUP.md) for detailed setup instructions including Node.js upgrade steps.
+
 Follow these steps:
 
 ```sh

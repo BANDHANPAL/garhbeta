@@ -11,6 +11,7 @@ import {
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { toast } from "sonner";
+import { bookingsAPI } from "@/lib/bookingsAPI";
 
 const hotels = [
   {
@@ -74,11 +75,31 @@ const HotelsSection = () => {
     guests: "2",
   });
 
-  const handleBooking = (e: React.FormEvent) => {
+  const handleBooking = async (e: React.FormEvent) => {
     e.preventDefault();
-    toast.success(`Booking request sent for ${selectedHotel?.name}! We'll contact you shortly.`);
-    setSelectedHotel(null);
-    setBookingData({ name: "", phone: "", checkIn: "", checkOut: "", guests: "2" });
+    
+    if (!selectedHotel || !bookingData.name || !bookingData.phone || !bookingData.checkIn || !bookingData.checkOut) {
+      toast.error("Please fill in all fields");
+      return;
+    }
+
+    const success = await bookingsAPI.create({
+      hotelId: selectedHotel.id,
+      hotelName: selectedHotel.name,
+      guestName: bookingData.name,
+      phone: bookingData.phone,
+      checkIn: bookingData.checkIn,
+      checkOut: bookingData.checkOut,
+      guests: parseInt(bookingData.guests),
+    });
+
+    if (success) {
+      toast.success(`Booking confirmed for ${selectedHotel?.name}! Check your email for confirmation.`);
+      setSelectedHotel(null);
+      setBookingData({ name: "", phone: "", checkIn: "", checkOut: "", guests: "2" });
+    } else {
+      toast.error("Failed to book. Please try again or check if the server is running.");
+    }
   };
 
   return (
