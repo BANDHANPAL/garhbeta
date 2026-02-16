@@ -10,7 +10,9 @@ export interface Booking {
   createdAt?: string;
 }
 
-const API_BASE = "http://localhost:3001/api";
+// Use same-origin so the app works when accessed via Cloudflare Tunnel/custom domains.
+// Vite dev server proxies `/api` to the local backend (see `vite.config.ts`).
+const API_BASE = "/api";
 
 export const bookingsAPI = {
   async getAll(): Promise<Booking[]> {

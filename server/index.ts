@@ -1,4 +1,4 @@
-import express, { Request, Response } from "express";
+import express, { NextFunction, Request, Response } from "express";
 import cors from "cors";
 import sqlite3 from "sqlite3";
 import path from "path";
@@ -9,6 +9,9 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 const PORT = 3001;
+const ADMIN_USERNAME = "admin";
+const ADMIN_PASSWORD = "BOND";
+const ADMIN_TOKEN = "garhbeta-admin-token";
 
 // Middleware
 app.use(cors());
@@ -40,9 +43,88 @@ function initializeDatabase() {
       createdAt DATETIME DEFAULT CURRENT_TIMESTAMP
     )
   `);
+
+  db.run(`
+    CREATE TABLE IF NOT EXISTS buses (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      busName TEXT NOT NULL,
+      fromLocation TEXT NOT NULL,
+      toLocation TEXT NOT NULL,
+      startTime TEXT NOT NULL,
+      contactNumber TEXT NOT NULL,
+      createdAt DATETIME DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
 }
 
 // API Routes
+
+function requireAdminAuth(req: Request, res: Response, next: NextFunction) {
+  const authHeader = req.headers.authorization || "";
+  const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
+
+  if (token !== ADMIN_TOKEN) {
+    res.status(401).json({ error: "Unauthorized" });
+    return;
+  }
+
+  next();
+}
+
+app.post("/api/admin/login", (req: Request, res: Response) => {
+  const { username, password } = req.body;
+
+  if (username !== ADMIN_USERNAME || password !== ADMIN_PASSWORD) {
+    res.status(401).json({ error: "Invalid username or password" });
+    return;
+  }
+
+  res.json({ token: ADMIN_TOKEN });
+});
+
+app.get("/api/buses", (req: Request, res: Response) => {
+  db.all("SELECT * FROM buses ORDER BY createdAt DESC", (err, rows) => {
+    if (err) {
+      res.status(500).json({ error: err.message });
+    } else {
+      res.json(rows);
+    }
+  });
+});
+
+app.post("/api/buses", requireAdminAuth, (req: Request, res: Response) => {
+  const { busName, fromLocation, toLocation, startTime, contactNumber } = req.body;
+
+  if (!busName || !fromLocation || !toLocation || !startTime || !contactNumber) {
+    res.status(400).json({ error: "Missing required fields" });
+    return;
+  }
+
+  db.run(
+    `INSERT INTO buses (busName, fromLocation, toLocation, startTime, contactNumber)
+     VALUES (?, ?, ?, ?, ?)`,
+    [busName, fromLocation, toLocation, startTime, contactNumber],
+    (err) => {
+      if (err) {
+        res.status(500).json({ error: err.message });
+      } else {
+        res.json({ success: true, message: "Bus added successfully" });
+      }
+    },
+  );
+});
+
+app.delete("/api/buses/:id", requireAdminAuth, (req: Request, res: Response) => {
+  const { id } = req.params;
+
+  db.run("DELETE FROM buses WHERE id = ?", [id], (err) => {
+    if (err) {
+      res.status(500).json({ error: err.message });
+    } else {
+      res.json({ success: true, message: "Bus deleted successfully" });
+    }
+  });
+});
 
 // GET all bookings
 app.get("/api/bookings", (req: Request, res: Response) => {
