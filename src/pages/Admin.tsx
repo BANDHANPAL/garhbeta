@@ -2,10 +2,13 @@ import { FormEvent, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Trash2 } from "lucide-react";
 import { ADMIN_TOKEN_KEY, busesAPI, type Bus } from "@/lib/busesAPI";
+import { trainsAPI, type Train } from "@/lib/trainsAPI";
+import { notificationsAPI } from "@/lib/notificationsAPI";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 
 const Admin = () => {
@@ -20,6 +23,15 @@ const Admin = () => {
   const [contactNumber, setContactNumber] = useState("");
   const [buses, setBuses] = useState<Bus[]>([]);
 
+  const [trainName, setTrainName] = useState("");
+  const [trainFromLocation, setTrainFromLocation] = useState("");
+  const [trainToLocation, setTrainToLocation] = useState("");
+  const [trainStartTime, setTrainStartTime] = useState("");
+  const [trainContactNumber, setTrainContactNumber] = useState("");
+  const [trains, setTrains] = useState<Train[]>([]);
+  const [notificationTitle, setNotificationTitle] = useState("");
+  const [notificationMessage, setNotificationMessage] = useState("");
+
   useEffect(() => {
     const savedToken = localStorage.getItem(ADMIN_TOKEN_KEY);
     if (savedToken) setToken(savedToken);
@@ -28,14 +40,21 @@ const Admin = () => {
   useEffect(() => {
     if (token) {
       void loadBuses();
+      void loadTrains();
     } else {
       setBuses([]);
+      setTrains([]);
     }
   }, [token]);
 
   const loadBuses = async () => {
     const data = await busesAPI.getAll();
     setBuses(data);
+  };
+
+  const loadTrains = async () => {
+    const data = await trainsAPI.getAll();
+    setTrains(data);
   };
 
   const handleLogin = async (event: FormEvent) => {
@@ -101,6 +120,66 @@ const Admin = () => {
 
     setBuses((prev) => prev.filter((bus) => bus.id !== id));
     toast.success("Bus deleted");
+  };
+
+  const handleAddTrain = async (event: FormEvent) => {
+    event.preventDefault();
+    const success = await trainsAPI.create(
+      {
+        trainName,
+        fromLocation: trainFromLocation,
+        toLocation: trainToLocation,
+        startTime: trainStartTime,
+        contactNumber: trainContactNumber,
+      },
+      token,
+    );
+
+    if (!success) {
+      toast.error("Failed to add train");
+      return;
+    }
+
+    setTrainName("");
+    setTrainFromLocation("");
+    setTrainToLocation("");
+    setTrainStartTime("");
+    setTrainContactNumber("");
+    toast.success("Train added successfully");
+    void loadTrains();
+  };
+
+  const handleDeleteTrain = async (id?: number) => {
+    if (!id) return;
+
+    const confirmed = window.confirm("Delete this train?");
+    if (!confirmed) return;
+
+    const success = await trainsAPI.delete(id, token);
+    if (!success) {
+      toast.error("Failed to delete train");
+      return;
+    }
+
+    setTrains((prev) => prev.filter((train) => train.id !== id));
+    toast.success("Train deleted");
+  };
+
+  const handlePublishNotification = async (event: FormEvent) => {
+    event.preventDefault();
+    const success = await notificationsAPI.create(
+      { title: notificationTitle, message: notificationMessage },
+      token,
+    );
+
+    if (!success) {
+      toast.error("Failed to publish notification");
+      return;
+    }
+
+    setNotificationTitle("");
+    setNotificationMessage("");
+    toast.success("Notification published");
   };
 
   return (
@@ -207,6 +286,84 @@ const Admin = () => {
               </Card>
 
               <Card className="p-6">
+                <h2 className="text-xl font-semibold mb-4">Add Train Details</h2>
+                <form onSubmit={handleAddTrain} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="trainName">Train Name</Label>
+                    <Input
+                      id="trainName"
+                      value={trainName}
+                      onChange={(e) => setTrainName(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="trainFromLocation">From</Label>
+                    <Input
+                      id="trainFromLocation"
+                      value={trainFromLocation}
+                      onChange={(e) => setTrainFromLocation(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="trainToLocation">To</Label>
+                    <Input
+                      id="trainToLocation"
+                      value={trainToLocation}
+                      onChange={(e) => setTrainToLocation(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="trainStartTime">Start Time</Label>
+                    <Input
+                      id="trainStartTime"
+                      value={trainStartTime}
+                      onChange={(e) => setTrainStartTime(e.target.value)}
+                      placeholder="06:30 AM"
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="trainContactNumber">Contact Number</Label>
+                    <Input
+                      id="trainContactNumber"
+                      value={trainContactNumber}
+                      onChange={(e) => setTrainContactNumber(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <Button type="submit">Add Train</Button>
+                </form>
+              </Card>
+
+              <Card className="p-6">
+                <h2 className="text-xl font-semibold mb-4">Publish Notification</h2>
+                <form onSubmit={handlePublishNotification} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="notificationTitle">Title</Label>
+                    <Input
+                      id="notificationTitle"
+                      value={notificationTitle}
+                      onChange={(e) => setNotificationTitle(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="notificationMessage">Message</Label>
+                    <Textarea
+                      id="notificationMessage"
+                      value={notificationMessage}
+                      onChange={(e) => setNotificationMessage(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <Button type="submit">Publish Notification</Button>
+                </form>
+              </Card>
+
+              <Card className="p-6">
                 <div className="flex items-center justify-between mb-4">
                   <h2 className="text-xl font-semibold">Existing Buses</h2>
                   <Button variant="outline" size="sm" onClick={loadBuses}>
@@ -232,6 +389,42 @@ const Admin = () => {
                           variant="destructive"
                           size="sm"
                           onClick={() => handleDeleteBus(bus.id)}
+                        >
+                          <Trash2 className="w-4 h-4 mr-2" />
+                          Delete
+                        </Button>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </Card>
+
+              <Card className="p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <h2 className="text-xl font-semibold">Existing Trains</h2>
+                  <Button variant="outline" size="sm" onClick={loadTrains}>
+                    Refresh
+                  </Button>
+                </div>
+                <div className="space-y-3">
+                  {trains.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">No trains found.</p>
+                  ) : (
+                    trains.map((train) => (
+                      <div
+                        key={train.id}
+                        className="flex items-center justify-between gap-4 border rounded-md p-3"
+                      >
+                        <div>
+                          <p className="font-medium">{train.trainName}</p>
+                          <p className="text-sm text-muted-foreground">
+                            {train.fromLocation} to {train.toLocation} | {train.startTime} | {train.contactNumber}
+                          </p>
+                        </div>
+                        <Button
+                          variant="destructive"
+                          size="sm"
+                          onClick={() => handleDeleteTrain(train.id)}
                         >
                           <Trash2 className="w-4 h-4 mr-2" />
                           Delete

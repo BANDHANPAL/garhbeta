@@ -31,8 +31,12 @@ const HeroSection = () => {
             </div>
 
             <h1 className="font-serif text-5xl md:text-7xl lg:text-8xl font-bold leading-tight">
-              Welcome to{" "}
-              <span className="block mt-2">Garhbeta</span>
+              <span className="bg-gradient-to-r from-amber-200 via-yellow-100 to-orange-200 bg-clip-text text-transparent drop-shadow-[0_2px_10px_rgba(255,170,0,0.45)]">
+                Welcome to
+              </span>{" "}
+              <span className="block mt-2 bg-gradient-to-r from-emerald-200 via-cyan-200 to-blue-200 bg-clip-text text-transparent drop-shadow-[0_3px_14px_rgba(80,180,255,0.45)]">
+                Garhbeta
+              </span>
             </h1>
 
             <p className="text-lg md:text-xl text-primary-foreground/90 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
@@ -42,6 +46,9 @@ const HeroSection = () => {
             <div className="flex flex-col sm:flex-row items-center lg:items-start justify-center lg:justify-start gap-4 pt-4">
               <Button variant="hero" size="xl" asChild>
                 <Link to="/bustimetable">Bus Timetable</Link>
+              </Button>
+              <Button variant="heroOutline" size="xl" asChild>
+                <Link to="/traintimetable">Train Timetable</Link>
               </Button>
             </div>
           </div>
