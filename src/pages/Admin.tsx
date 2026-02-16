@@ -12,10 +12,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 
 const Admin = () => {
+  // Auth/session state for admin-only access.
   const [token, setToken] = useState<string>("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
 
+  // Bus form state + current bus list.
   const [busName, setBusName] = useState("");
   const [fromLocation, setFromLocation] = useState("");
   const [toLocation, setToLocation] = useState("");
@@ -23,20 +25,25 @@ const Admin = () => {
   const [contactNumber, setContactNumber] = useState("");
   const [buses, setBuses] = useState<Bus[]>([]);
 
+  // Train form state + current train list.
   const [trainName, setTrainName] = useState("");
   const [trainFromLocation, setTrainFromLocation] = useState("");
   const [trainToLocation, setTrainToLocation] = useState("");
   const [trainStartTime, setTrainStartTime] = useState("");
   const [trainContactNumber, setTrainContactNumber] = useState("");
   const [trains, setTrains] = useState<Train[]>([]);
+
+  // Notification publisher form state.
   const [notificationTitle, setNotificationTitle] = useState("");
   const [notificationMessage, setNotificationMessage] = useState("");
 
+  // Restore saved admin token from browser storage on first render.
   useEffect(() => {
     const savedToken = localStorage.getItem(ADMIN_TOKEN_KEY);
     if (savedToken) setToken(savedToken);
   }, []);
 
+  // Load admin-managed datasets only while logged in.
   useEffect(() => {
     if (token) {
       void loadBuses();
@@ -52,11 +59,13 @@ const Admin = () => {
     setBuses(data);
   };
 
+  // Fetch latest train records for admin list view.
   const loadTrains = async () => {
     const data = await trainsAPI.getAll();
     setTrains(data);
   };
 
+  // Validate credentials and persist admin session token.
   const handleLogin = async (event: FormEvent) => {
     event.preventDefault();
     const newToken = await busesAPI.login(username, password);
@@ -73,12 +82,14 @@ const Admin = () => {
     toast.success("Logged in");
   };
 
+  // Clear admin session both in-memory and in localStorage.
   const handleLogout = () => {
     localStorage.removeItem(ADMIN_TOKEN_KEY);
     setToken("");
     toast.success("Logged out");
   };
 
+  // Create a new bus entry using current bus form values.
   const handleAddBus = async (event: FormEvent) => {
     event.preventDefault();
     const success = await busesAPI.create(
@@ -106,6 +117,7 @@ const Admin = () => {
     void loadBuses();
   };
 
+  // Delete a bus after explicit user confirmation.
   const handleDeleteBus = async (id?: number) => {
     if (!id) return;
 
@@ -122,6 +134,7 @@ const Admin = () => {
     toast.success("Bus deleted");
   };
 
+  // Create a new train entry using current train form values.
   const handleAddTrain = async (event: FormEvent) => {
     event.preventDefault();
     const success = await trainsAPI.create(
@@ -149,6 +162,7 @@ const Admin = () => {
     void loadTrains();
   };
 
+  // Delete a train after explicit user confirmation.
   const handleDeleteTrain = async (id?: number) => {
     if (!id) return;
 
@@ -165,6 +179,7 @@ const Admin = () => {
     toast.success("Train deleted");
   };
 
+  // Publish a new notification visible on the public site.
   const handlePublishNotification = async (event: FormEvent) => {
     event.preventDefault();
     const success = await notificationsAPI.create(
