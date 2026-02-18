@@ -25,23 +25,23 @@ const BusTimetable = () => {
   return (
     <div className="min-h-screen bg-background">
       <div className="border-b bg-background/95 backdrop-blur-sm sticky top-0 z-40">
-        <div className="section-container py-4 flex items-center justify-between">
-          <div className="flex items-center gap-4">
+        <div className="section-container py-3 sm:py-4 flex flex-col sm:flex-row gap-3 sm:gap-4 sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3 sm:gap-4 min-w-0">
             <Link to="/">
               <Button variant="ghost" size="icon">
                 <ArrowLeft className="w-5 h-5" />
               </Button>
             </Link>
-            <div>
-              <h1 className="text-2xl font-bold text-foreground">Bus Timetable</h1>
+            <div className="min-w-0">
+              <h1 className="text-xl sm:text-2xl font-bold text-foreground truncate">Bus Timetable</h1>
               <p className="text-sm text-muted-foreground">{buses.length} buses listed</p>
             </div>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto justify-between sm:justify-end">
             <img
               src={busStandImage}
               alt="Garhbeta Bus Stand"
-              className="h-14 w-28 rounded-md object-cover object-center border"
+              className="h-12 w-24 sm:h-14 sm:w-28 rounded-md object-cover object-center border"
               loading="lazy"
             />
             <Button variant="outline" size="sm" onClick={loadBuses} disabled={isLoading}>
@@ -54,7 +54,7 @@ const BusTimetable = () => {
 
       <div className="section-container py-8">
         <Card className="p-4 md:p-6">
-          <Table>
+          <Table className="min-w-[640px]">
             <TableHeader>
               <TableRow>
                 <TableHead>Bus Name</TableHead>
@@ -74,11 +74,11 @@ const BusTimetable = () => {
               ) : (
                 buses.map((bus) => (
                   <TableRow key={bus.id}>
-                    <TableCell>{bus.busName}</TableCell>
-                    <TableCell>{bus.fromLocation}</TableCell>
-                    <TableCell>{bus.toLocation}</TableCell>
+                    <TableCell className="whitespace-nowrap">{bus.busName}</TableCell>
+                    <TableCell className="whitespace-nowrap">{bus.fromLocation}</TableCell>
+                    <TableCell className="whitespace-nowrap">{bus.toLocation}</TableCell>
                     <TableCell>{bus.startTime}</TableCell>
-                    <TableCell>{bus.contactNumber}</TableCell>
+                    <TableCell className="whitespace-nowrap">{bus.contactNumber}</TableCell>
                   </TableRow>
                 ))
               )}

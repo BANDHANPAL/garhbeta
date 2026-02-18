@@ -4,6 +4,7 @@ import sqlite3 from "sqlite3";
 import path from "path";
 import { fileURLToPath } from "url";
 import { randomUUID } from "crypto";
+import fs from "fs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -588,6 +589,16 @@ app.delete("/api/bookings", (req: Request, res: Response) => {
 app.get("/api/health", (req: Request, res: Response) => {
   res.json({ status: "Server is running" });
 });
+
+const distPath = path.join(__dirname, "../dist");
+const indexPath = path.join(distPath, "index.html");
+
+if (fs.existsSync(indexPath)) {
+  app.use(express.static(distPath));
+  app.get(/^(?!\/api).*/, (_req: Request, res: Response) => {
+    res.sendFile(indexPath);
+  });
+}
 
 // Error handling
 app.use((err: any, req: Request, res: Response) => {

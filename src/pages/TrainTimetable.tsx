@@ -25,23 +25,23 @@ const TrainTimetable = () => {
   return (
     <div className="min-h-screen bg-background">
       <div className="border-b bg-background/95 backdrop-blur-sm sticky top-0 z-40">
-        <div className="section-container py-4 flex items-center justify-between">
-          <div className="flex items-center gap-4">
+        <div className="section-container py-3 sm:py-4 flex flex-col sm:flex-row gap-3 sm:gap-4 sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3 sm:gap-4 min-w-0">
             <Link to="/">
               <Button variant="ghost" size="icon">
                 <ArrowLeft className="w-5 h-5" />
               </Button>
             </Link>
-            <div>
-              <h1 className="text-2xl font-bold text-foreground">Train Timetable</h1>
+            <div className="min-w-0">
+              <h1 className="text-xl sm:text-2xl font-bold text-foreground truncate">Train Timetable</h1>
               <p className="text-sm text-muted-foreground">{trains.length} trains listed</p>
             </div>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto justify-between sm:justify-end">
             <img
               src={indianRailwaysImage}
               alt="Indian Railways"
-              className="h-14 w-28 rounded-md object-cover object-center border"
+              className="h-12 w-24 sm:h-14 sm:w-28 rounded-md object-cover object-center border"
               loading="lazy"
             />
             <Button variant="outline" size="sm" onClick={loadTrains} disabled={isLoading}>
@@ -54,7 +54,7 @@ const TrainTimetable = () => {
 
       <div className="section-container py-8">
         <Card className="p-4 md:p-6">
-          <Table>
+          <Table className="min-w-[640px]">
             <TableHeader>
               <TableRow>
                 <TableHead>Train Name</TableHead>
@@ -74,11 +74,11 @@ const TrainTimetable = () => {
               ) : (
                 trains.map((train) => (
                   <TableRow key={train.id}>
-                    <TableCell>{train.trainName}</TableCell>
-                    <TableCell>{train.fromLocation}</TableCell>
-                    <TableCell>{train.toLocation}</TableCell>
+                    <TableCell className="whitespace-nowrap">{train.trainName}</TableCell>
+                    <TableCell className="whitespace-nowrap">{train.fromLocation}</TableCell>
+                    <TableCell className="whitespace-nowrap">{train.toLocation}</TableCell>
                     <TableCell>{train.startTime}</TableCell>
-                    <TableCell>{train.contactNumber}</TableCell>
+                    <TableCell className="whitespace-nowrap">{train.contactNumber}</TableCell>
                   </TableRow>
                 ))
               )}

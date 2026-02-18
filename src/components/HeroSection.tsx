@@ -6,7 +6,7 @@ import NotificationSection from "./NotificationSection";
 
 const HeroSection = () => {
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
+    <section className="relative min-h-[92vh] md:min-h-screen flex items-center justify-center overflow-hidden">
       {/* Background Image */}
       <div
         className="absolute inset-0 bg-cover bg-center bg-no-repeat"
@@ -20,8 +20,8 @@ const HeroSection = () => {
       </div>
 
       {/* Content */}
-      <div className="relative z-10 section-container text-primary-foreground pt-20">
-        <div className="grid lg:grid-cols-[1fr_360px] gap-8 items-center">
+      <div className="relative z-10 section-container text-primary-foreground pt-20 md:pt-24 pb-10">
+        <div className="grid lg:grid-cols-[1fr_360px] gap-6 md:gap-8 items-center">
           <div className="max-w-4xl mx-auto lg:mx-0 space-y-6 animate-fade-up text-center lg:text-left">
             <div className="flex items-center justify-center lg:justify-start gap-2 text-primary-foreground/90">
               <MapPin className="w-5 h-5" />
@@ -30,7 +30,7 @@ const HeroSection = () => {
               </span>
             </div>
 
-            <h1 className="font-serif text-5xl md:text-7xl lg:text-8xl font-bold leading-tight">
+            <h1 className="font-serif text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-bold leading-tight">
               <span className="bg-gradient-to-r from-amber-200 via-yellow-100 to-orange-200 bg-clip-text text-transparent drop-shadow-[0_2px_10px_rgba(255,170,0,0.45)]">
                 Welcome to
               </span>{" "}
@@ -39,15 +39,15 @@ const HeroSection = () => {
               </span>
             </h1>
 
-            <p className="text-lg md:text-xl text-primary-foreground/90 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+            <p className="text-base sm:text-lg md:text-xl text-primary-foreground/90 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
               Check live bus timings for routes connected to Garhbeta.
             </p>
 
-            <div className="flex flex-col sm:flex-row items-center lg:items-start justify-center lg:justify-start gap-4 pt-4">
-              <Button variant="hero" size="xl" asChild>
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center lg:items-start justify-center lg:justify-start gap-3 sm:gap-4 pt-2 sm:pt-4">
+              <Button variant="hero" size="xl" asChild className="w-full sm:w-auto">
                 <Link to="/bustimetable">Bus Timetable</Link>
               </Button>
-              <Button variant="heroOutline" size="xl" asChild>
+              <Button variant="heroOutline" size="xl" asChild className="w-full sm:w-auto">
                 <Link to="/traintimetable">Train Timetable</Link>
               </Button>
             </div>
