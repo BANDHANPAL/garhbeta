@@ -10,10 +10,9 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
-const PORT = 3001;
-const ADMIN_USERNAME = "admin";
-const ADMIN_PASSWORD = "BOND";
-const ADMIN_TOKEN = "garhbeta-admin-token";
+const PORT = Number(process.env.PORT || 3001);
+const HOST = "0.0.0.0";
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // Middleware
 app.use(cors());
@@ -126,6 +125,14 @@ function initializeDatabase() {
     )
   `);
 
+  db.run(`
+    CREATE TABLE IF NOT EXISTS admin_sessions (
+      token TEXT PRIMARY KEY,
+      email TEXT NOT NULL,
+      createdAt DATETIME DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+
   // Backward-compatible migration for existing DBs.
   db.run("ALTER TABLE food_orders ADD COLUMN restaurantId INTEGER", () => {});
   db.run("ALTER TABLE food_orders ADD COLUMN restaurantName TEXT", () => {});
@@ -138,12 +145,24 @@ function requireAdminAuth(req: Request, res: Response, next: NextFunction) {
   const authHeader = req.headers.authorization || "";
   const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
 
-  if (token !== ADMIN_TOKEN) {
+  if (!token) {
     res.status(401).json({ error: "Unauthorized" });
     return;
   }
 
-  next();
+  db.get("SELECT email FROM admin_sessions WHERE token = ?", [token], (err, session: any) => {
+    if (err) {
+      res.status(500).json({ error: err.message });
+      return;
+    }
+
+    if (!session) {
+      res.status(401).json({ error: "Unauthorized" });
+      return;
+    }
+
+    next();
+  });
 }
 
 function requireFoodSession(req: Request, res: Response, next: NextFunction) {
@@ -172,21 +191,33 @@ function requireFoodSession(req: Request, res: Response, next: NextFunction) {
 }
 
 app.post("/api/admin/login", (req: Request, res: Response) => {
-  const { username, password } = req.body;
+  const { email } = req.body as { email?: string };
+  const trimmedEmail = (email ?? "").trim().toLowerCase();
 
-  if (username !== ADMIN_USERNAME || password !== ADMIN_PASSWORD) {
-    res.status(401).json({ error: "Invalid username or password" });
+  if (!trimmedEmail || !EMAIL_REGEX.test(trimmedEmail)) {
+    res.status(400).json({ error: "Valid email is required" });
     return;
   }
 
-  res.json({ token: ADMIN_TOKEN });
+  const token = randomUUID();
+  db.run(
+    "INSERT INTO admin_sessions (token, email) VALUES (?, ?)",
+    [token, trimmedEmail],
+    (err) => {
+      if (err) {
+        res.status(500).json({ error: err.message });
+      } else {
+        res.json({ token, email: trimmedEmail });
+      }
+    },
+  );
 });
 
 app.post("/api/food-auth/login", (req: Request, res: Response) => {
   const { email } = req.body as { email?: string };
   const trimmedEmail = (email ?? "").trim().toLowerCase();
 
-  if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+  if (!trimmedEmail || !EMAIL_REGEX.test(trimmedEmail)) {
     res.status(400).json({ error: "Valid email is required" });
     return;
   }
@@ -607,7 +638,7 @@ app.use((err: any, req: Request, res: Response) => {
 });
 
 // Start server
-app.listen(PORT, () => {
+app.listen(PORT, HOST, () => {
   console.log(`Server running at http://localhost:${PORT}`);
   console.log(`API available at http://localhost:${PORT}/api`);
 });

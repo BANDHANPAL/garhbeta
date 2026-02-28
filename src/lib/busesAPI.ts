@@ -23,12 +23,12 @@ export const busesAPI = {
     }
   },
 
-  async login(username: string, password: string): Promise<string | null> {
+  async login(email: string): Promise<string | null> {
     try {
       const response = await fetch(`${API_BASE}/admin/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password }),
+        body: JSON.stringify({ email }),
       });
 
       if (!response.ok) return null;

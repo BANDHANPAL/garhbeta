@@ -14,8 +14,7 @@ import { toast } from "sonner";
 const Admin = () => {
   // Auth/session state for admin-only access.
   const [token, setToken] = useState<string>("");
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState("");
 
   // Bus form state + current bus list.
   const [busName, setBusName] = useState("");
@@ -68,17 +67,16 @@ const Admin = () => {
   // Validate credentials and persist admin session token.
   const handleLogin = async (event: FormEvent) => {
     event.preventDefault();
-    const newToken = await busesAPI.login(username, password);
+    const newToken = await busesAPI.login(email);
 
     if (!newToken) {
-      toast.error("Invalid username or password");
+      toast.error("Please enter a valid email");
       return;
     }
 
     localStorage.setItem(ADMIN_TOKEN_KEY, newToken);
     setToken(newToken);
-    setUsername("");
-    setPassword("");
+    setEmail("");
     toast.success("Logged in");
   };
 
@@ -217,23 +215,13 @@ const Admin = () => {
               <h2 className="text-xl font-semibold mb-4">Login</h2>
               <form onSubmit={handleLogin} className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="username">Username</Label>
+                  <Label htmlFor="email">Email</Label>
                   <Input
-                    id="username"
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    placeholder="admin"
-                    required
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="password">Password</Label>
-                  <Input
-                    id="password"
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="BOND"
+                    id="email"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@example.com"
                     required
                   />
                 </div>
