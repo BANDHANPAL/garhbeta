@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Food Admin - Garhbeta Python</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <main class="container">
+      <h1>Food Admin</h1>
+      <p><a href="/">Home</a></p>
+      <p>Use admin login token from <a href="/admin">Admin page</a>.</p>
+      <section class="card">
+        <button id="refresh">Refresh Orders</button>
+        <ul id="orders"></ul>
+      </section>
+    </main>
+
+    <script>
+      const TOKEN_KEY = 'garhbeta_admin_token';
+      const token = () => localStorage.getItem(TOKEN_KEY) || '';
+
+      async function updateStatus(id, status) {
+        await fetch(`/api/food-orders/${id}/status`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token()}`,
+          },
+          body: JSON.stringify({ status }),
+        });
+        await loadOrders();
+      }
+
+      async function loadOrders() {
+        if (!token()) {
+          document.getElementById('orders').innerHTML = '<li class="card">No admin token found. Login at /admin first.</li>';
+          return;
+        }
+
+        const res = await fetch('/api/food-orders', {
+          headers: { Authorization: `Bearer ${token()}` },
+        });
+
+        if (!res.ok) {
+          document.getElementById('orders').innerHTML = '<li class="card">Unauthorized or failed.</li>';
+          return;
+        }
+
+        const data = await res.json();
+        document.getElementById('orders').innerHTML = data.map(o => `
+          <li class="card">
+            <div><strong>${o.customerName}</strong> - ${o.foodItem} x ${o.quantity}</div>
+            <div>${o.restaurantName || 'Restaurant'} | ${o.phone}</div>
+            <div>Status: <strong>${o.status}</strong></div>
+            <div class="actions">
+              <button onclick="updateStatus(${o.id}, 'accepted')">Accept</button>
+              <button onclick="updateStatus(${o.id}, 'on_the_way')">On The Way</button>
+              <button onclick="updateStatus(${o.id}, 'delivered')">Delivered</button>
+              <button onclick="updateStatus(${o.id}, 'rejected')">Reject</button>
+            </div>
+          </li>
+        `).join('');
+      }
+
+      document.getElementById('refresh').addEventListener('click', loadOrders);
+      window.updateStatus = updateStatus;
+      loadOrders();
+    </script>
+  </body>
+</html>

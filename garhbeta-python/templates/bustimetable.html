@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bus Timetable - Garhbeta Python</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <main class="container">
+      <h1>Bus Timetable</h1>
+      <p><a href="/">Home</a></p>
+      <ul id="buses" class="stack"></ul>
+    </main>
+    <script>
+      async function loadBuses() {
+        const data = await (await fetch('/api/buses')).json();
+        document.getElementById('buses').innerHTML = data.map(b =>
+          `<li class="card"><strong>${b.busName}</strong><div>${b.fromLocation} -> ${b.toLocation}</div><div>${b.startTime} | ${b.contactNumber}</div></li>`
+        ).join('');
+      }
+      loadBuses();
+    </script>
+  </body>
+</html>

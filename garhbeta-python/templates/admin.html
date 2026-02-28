@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin - Garhbeta Python</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <main class="container">
+      <h1>Admin</h1>
+      <p><a href="/">Home</a></p>
+
+      <section class="card">
+        <h2>Login</h2>
+        <form id="login-form">
+          <label>Username <input name="username" required value="admin" /></label>
+          <label>Password <input name="password" type="password" required value="BOND" /></label>
+          <button type="submit">Login</button>
+        </form>
+        <small id="login-status"></small>
+      </section>
+
+      <section class="grid-two">
+        <div class="card">
+          <h2>Add Bus</h2>
+          <form id="bus-form">
+            <label>Bus Name <input name="busName" required /></label>
+            <label>From <input name="fromLocation" required /></label>
+            <label>To <input name="toLocation" required /></label>
+            <label>Start Time <input name="startTime" required /></label>
+            <label>Contact Number <input name="contactNumber" required /></label>
+            <button type="submit">Save Bus</button>
+          </form>
+          <ul id="buses"></ul>
+        </div>
+
+        <div class="card">
+          <h2>Add Train</h2>
+          <form id="train-form">
+            <label>Train Name <input name="trainName" required /></label>
+            <label>From <input name="fromLocation" required /></label>
+            <label>To <input name="toLocation" required /></label>
+            <label>Start Time <input name="startTime" required /></label>
+            <label>Contact Number <input name="contactNumber" required /></label>
+            <button type="submit">Save Train</button>
+          </form>
+          <ul id="trains"></ul>
+        </div>
+      </section>
+
+      <section class="grid-two">
+        <div class="card">
+          <h2>Publish Notification</h2>
+          <form id="notification-form">
+            <label>Title <input name="title" required /></label>
+            <label>Message <textarea name="message" required></textarea></label>
+            <button type="submit">Publish</button>
+          </form>
+          <ul id="notifications"></ul>
+        </div>
+
+        <div class="card">
+          <h2>Add Restaurant</h2>
+          <form id="restaurant-form">
+            <label>Name <input name="name" required /></label>
+            <label>Address <input name="address" required /></label>
+            <label>Phone <input name="phone" required /></label>
+            <button type="submit">Save Restaurant</button>
+          </form>
+          <ul id="restaurants"></ul>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const TOKEN_KEY = 'garhbeta_admin_token';
+      const loginStatusEl = document.getElementById('login-status');
+
+      function token() { return localStorage.getItem(TOKEN_KEY) || ''; }
+      function setStatus(text) { loginStatusEl.textContent = text; }
+
+      async function authedFetch(url, options = {}) {
+        const headers = { ...(options.headers || {}), Authorization: `Bearer ${token()}` };
+        return fetch(url, { ...options, headers });
+      }
+
+      async function login(e) {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const payload = Object.fromEntries(fd.entries());
+        const res = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) { setStatus('Login failed'); return; }
+        const data = await res.json();
+        localStorage.setItem(TOKEN_KEY, data.token);
+        setStatus('Logged in');
+      }
+
+      function rowHtml(title, id, endpoint) {
+        return `<li class="row"><span>${title}</span><button data-id="${id}" data-ep="${endpoint}">Delete</button></li>`;
+      }
+
+      async function loadBuses() {
+        const data = await (await fetch('/api/buses')).json();
+        document.getElementById('buses').innerHTML = data.map(b => rowHtml(`${b.busName} (${b.fromLocation} -> ${b.toLocation})`, b.id, 'buses')).join('');
+      }
+
+      async function loadTrains() {
+        const data = await (await fetch('/api/trains')).json();
+        document.getElementById('trains').innerHTML = data.map(t => rowHtml(`${t.trainName} (${t.fromLocation} -> ${t.toLocation})`, t.id, 'trains')).join('');
+      }
+
+      async function loadNotifications() {
+        const data = await (await fetch('/api/notifications')).json();
+        document.getElementById('notifications').innerHTML = data.map(n => `<li class="row"><strong>${n.title}</strong><span>${n.message}</span></li>`).join('');
+      }
+
+      async function loadRestaurants() {
+        const data = await (await fetch('/api/restaurants')).json();
+        document.getElementById('restaurants').innerHTML = data.map(r => rowHtml(`${r.name} (${r.phone})`, r.id, 'restaurants')).join('');
+      }
+
+      async function postForm(formId, url, onDone) {
+        const form = document.getElementById(formId);
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const payload = Object.fromEntries(new FormData(form).entries());
+          const res = await authedFetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          if (res.ok) {
+            form.reset();
+            await onDone();
+          }
+        });
+      }
+
+      document.getElementById('login-form').addEventListener('submit', login);
+      postForm('bus-form', '/api/buses', loadBuses);
+      postForm('train-form', '/api/trains', loadTrains);
+      postForm('notification-form', '/api/notifications', loadNotifications);
+      postForm('restaurant-form', '/api/restaurants', loadRestaurants);
+
+      document.body.addEventListener('click', async (e) => {
+        const id = e.target.getAttribute('data-id');
+        const ep = e.target.getAttribute('data-ep');
+        if (!id || !ep) return;
+        const res = await authedFetch(`/api/${ep}/${id}`, { method: 'DELETE' });
+        if (!res.ok) return;
+        if (ep === 'buses') loadBuses();
+        if (ep === 'trains') loadTrains();
+        if (ep === 'restaurants') loadRestaurants();
+      });
+
+      if (token()) setStatus('Token found');
+      loadBuses();
+      loadTrains();
+      loadNotifications();
+      loadRestaurants();
+    </script>
+  </body>
+</html>

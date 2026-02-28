@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Food - Garhbeta Python</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <main class="container">
+      <h1>Food Orders</h1>
+      <p><a href="/">Home</a></p>
+
+      <section class="card">
+        <h2>Login with Email</h2>
+        <form id="login-form">
+          <label>Email <input name="email" type="email" required /></label>
+          <button type="submit">Continue</button>
+        </form>
+        <small id="status"></small>
+      </section>
+
+      <section class="grid-two">
+        <div class="card">
+          <h2>Place Order</h2>
+          <form id="order-form">
+            <label>Restaurant
+              <select name="restaurantId" id="restaurantId" required></select>
+            </label>
+            <label>Your Name <input name="customerName" required /></label>
+            <label>Phone <input name="phone" required /></label>
+            <label>Address <input name="address" required /></label>
+            <label>Food Item <input name="foodItem" required /></label>
+            <label>Quantity <input name="quantity" type="number" min="1" required value="1" /></label>
+            <label>Notes <textarea name="notes"></textarea></label>
+            <button type="submit">Place Order</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>My Orders</h2>
+          <ul id="my-orders"></ul>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const TOKEN_KEY = 'garhbeta_food_customer_token';
+      const EMAIL_KEY = 'garhbeta_food_customer_email';
+      const statusEl = document.getElementById('status');
+      const token = () => localStorage.getItem(TOKEN_KEY) || '';
+
+      async function loadRestaurants() {
+        const data = await (await fetch('/api/restaurants')).json();
+        const select = document.getElementById('restaurantId');
+        select.innerHTML = data.map(r => `<option value="${r.id}">${r.name}</option>`).join('');
+      }
+
+      async function loadMyOrders() {
+        if (!token()) return;
+        const res = await fetch('/api/food-orders/my', { headers: { Authorization: `Bearer ${token()}` } });
+        if (!res.ok) return;
+        const data = await res.json();
+        document.getElementById('my-orders').innerHTML = data.map(o =>
+          `<li class="row"><span>${o.foodItem} x ${o.quantity}</span><strong>${o.status}</strong></li>`
+        ).join('');
+      }
+
+      document.getElementById('login-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const payload = Object.fromEntries(new FormData(e.target).entries());
+        const res = await fetch('/api/food-auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) { statusEl.textContent = 'Login failed'; return; }
+        const data = await res.json();
+        localStorage.setItem(TOKEN_KEY, data.token);
+        localStorage.setItem(EMAIL_KEY, data.email);
+        statusEl.textContent = `Logged in as ${data.email}`;
+        loadMyOrders();
+      });
+
+      document.getElementById('order-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!token()) { statusEl.textContent = 'Login first'; return; }
+        const payload = Object.fromEntries(new FormData(e.target).entries());
+        payload.restaurantId = Number(payload.restaurantId);
+        payload.quantity = Number(payload.quantity);
+        const res = await fetch('/api/food-orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token()}` },
+          body: JSON.stringify(payload),
+        });
+        if (res.ok) {
+          e.target.reset();
+          loadMyOrders();
+        }
+      });
+
+      if (token()) statusEl.textContent = `Token found for ${localStorage.getItem(EMAIL_KEY) || 'user'}`;
+      loadRestaurants();
+      loadMyOrders();
+    </script>
+  </body>
+</html>

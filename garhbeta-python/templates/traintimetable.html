@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Train Timetable - Garhbeta Python</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <main class="container">
+      <h1>Train Timetable</h1>
+      <p><a href="/">Home</a></p>
+      <ul id="trains" class="stack"></ul>
+    </main>
+    <script>
+      async function loadTrains() {
+        const data = await (await fetch('/api/trains')).json();
+        document.getElementById('trains').innerHTML = data.map(t =>
+          `<li class="card"><strong>${t.trainName}</strong><div>${t.fromLocation} -> ${t.toLocation}</div><div>${t.startTime} | ${t.contactNumber}</div></li>`
+        ).join('');
+      }
+      loadTrains();
+    </script>
+  </body>
+</html>
