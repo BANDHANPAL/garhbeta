@@ -1,0 +1,22 @@
+﻿name: DAST - ZAP Baseline
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 2 * * *"
+
+jobs:
+  zap-baseline:
+    runs-on: ubuntu-latest
+    steps:
+      - name: ZAP Baseline Scan
+        uses: zaproxy/action-baseline@v0.12.0
+        with:
+          target: "https://mcconline.org.in/ERPLMCC/"
+          rules_file_name: ".zap/rules.tsv"
+          cmd_options: "-a -j -m 10"
+      - name: Upload ZAP Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: zap-report
+          path: report_html.html
